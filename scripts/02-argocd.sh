@@ -26,6 +26,7 @@ configs:
       p, role:ci, applications, get, */*, allow
       p, role:ci, applications, sync, */*, allow
       p, role:ci, applications, action/*, */*, allow
+      p, role:ci, projects, get, *, allow
       g, jenkins, role:ci
 server:
   service:

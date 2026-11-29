@@ -1,0 +1,1 @@
+[{"name": "19-grafana-dashboard", "url": "https://grafana.wso2.com/d/wso2-apim?orgId=1&from=now-1h&to=now&refresh=", "auth": "grafana", "delayMs": 8000, "fullPage": true}]

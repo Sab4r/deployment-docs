@@ -1,0 +1,5 @@
+[
+  {"name": "20a-prometheus-alert-firing", "url": "http://localhost:19090/alerts?search=WSO2", "delayMs": 4000},
+  {"name": "20b-alertmanager-firing", "url": "http://localhost:19093/#/alerts", "delayMs": 4000},
+  {"name": "20c-grafana-wso2-down", "url": "https://grafana.wso2.com/d/wso2-apim?orgId=1&from=now-30m&to=now&refresh=", "auth": "grafana", "delayMs": 8000}
+]

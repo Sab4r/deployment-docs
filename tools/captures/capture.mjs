@@ -81,6 +81,13 @@ async function sanitize(page, step) {
             const row = e.closest('li, tr, .TimelineItem, .commit, [role=row], p') || e;
             row.style.visibility = 'hidden';
         }
+        // Blur any text that looks like an e-mail address (commit authors, profiles...)
+        const mail = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]+/;
+        const w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (w2.nextNode()) {
+            const n = w2.currentNode;
+            if (mail.test(n.textContent) && n.parentElement) n.parentElement.style.filter = 'blur(6px)';
+        }
         window.__hiddenForbidden = hits.size;
     }, { sensitive: SENSITIVE, extraBlur: step.blur, hide: step.hide, forbidden: FORBIDDEN.source });
 }
