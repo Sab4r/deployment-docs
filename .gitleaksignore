@@ -1,0 +1,9 @@
+# gitleaks — 2026-11-29
+# manifests/custom-gateway.yml : certificat/clé d'EXEMPLE fournis par WSO2 (CN=*.wso2.com, autosigné),
+# publics dans la doc WSO2. Remplacés par une génération locale (scripts/01-envoy-gateway) en C1.
+deployment-docs/manifests/custom-gateway.yml:kubernetes-secret-yaml:18
+deployment-docs/manifests/custom-gateway.yml:private-key:25
+e248ff8d095e09797522c148c06d8e20e9e20dbb:manifests/custom-gateway.yml:kubernetes-secret-yaml:18
+e248ff8d095e09797522c148c06d8e20e9e20dbb:manifests/custom-gateway.yml:private-key:25
+manifests/custom-gateway.yml:kubernetes-secret-yaml:18
+manifests/custom-gateway.yml:private-key:25

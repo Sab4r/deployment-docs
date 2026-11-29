@@ -1,0 +1,6 @@
+
+# Secrets locaux (MODE-AUTONOME §B) — jamais versionnés
+.apim-secrets/
+*.pem
+*.key
+secrets.env
