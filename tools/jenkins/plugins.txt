@@ -26,3 +26,4 @@ matrix-auth
 kubernetes-cli
 http_request
 build-timeout
+lockable-resources

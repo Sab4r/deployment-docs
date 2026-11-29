@@ -52,7 +52,12 @@ services:
     container_name: jenkins-master
     restart: unless-stopped
     depends_on: [docker-proxy]
-    networks: [jenkins, minikube]
+    networks:
+      jenkins: {}
+      minikube:
+        # Fixed address, far from the node IP (.2): after a Docker restart Jenkins may start before
+        # Minikube and would otherwise take 192.168.58.2 ("Address already in use" for the node).
+        ipv4_address: 192.168.58.100
     ports:
       - "9000:8080"
       - "50000:50000"
