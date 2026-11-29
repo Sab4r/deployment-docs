@@ -1,0 +1,53 @@
+# Declarative Argo CD objects (C1.8 / phase 3). Apply: kubectl apply -n argocd -f manifests/argocd-application.yaml
+# Sab4r/wso2-apim-helm is public: Argo CD reads it anonymously (no write access anywhere = least privilege).
+# If the repo becomes private, add a read-only deploy key (gh repo deploy-key add) as a repository Secret.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: wso2-project
+  namespace: argocd
+spec:
+  description: WSO2 API Manager (apim-gitops)
+  sourceRepos:
+    - https://github.com/Sab4r/wso2-apim-helm
+    - https://github.com/Sab4r/wso2-apim-helm.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: apim
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wso2
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: wso2-project
+  source:
+    repoURL: https://github.com/Sab4r/wso2-apim-helm
+    targetRevision: main          # Jenkins pushes the image tag bump here
+    path: wso2-chart
+    helm:
+      releaseName: wso2am
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: apim
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false     # namespace + secrets are created out of band (03-secrets.sh)
+    retry:
+      limit: 5
+      backoff: {duration: 30s, factor: 2, maxDuration: 5m}
+  revisionHistoryLimit: 10
