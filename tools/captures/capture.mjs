@@ -116,7 +116,7 @@ for (const step of steps) {
     const page = await ctx.newPage();
     try {
         await login(page, ctx, step.auth || 'none');
-        await page.goto(step.url, { waitUntil: 'networkidle', timeout: 60000 });
+        await page.goto(step.url, { waitUntil: step.waitUntil || 'load', timeout: 60000 });
         if (step.waitFor) await page.waitForSelector(step.waitFor, { timeout: 30000 });
         if (step.delayMs) await page.waitForTimeout(step.delayMs);
         await sanitize(page, step);
