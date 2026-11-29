@@ -33,6 +33,10 @@ security:
     sshHostKeyVerificationStrategy: "knownHostsFileVerificationStrategy"
 
 unclassified:
+  lockableResourcesManager:
+    declaredResources:
+      - name: heavy
+        description: "One heavy process at a time on the Docker host (image build, integration stack)"
   location:
     url: "http://localhost:9000/"
     adminAddress: "jenkins-ci@localhost"
