@@ -1,6 +1,12 @@
 
-# Secrets locaux (MODE-AUTONOME §B) — jamais versionnés
+# Secrets locaux — jamais versionnés
 .apim-secrets/
 *.pem
 *.key
 secrets.env
+tools/.env
+tools/captures/node_modules/
+# Fichiers de travail locaux (non publiés)
+CLAUDE.md
+MODE-AUTONOME.md
+.claude/

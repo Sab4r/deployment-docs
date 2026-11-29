@@ -13,6 +13,8 @@ By the end of this guide you will have:
 
 ---
 
+> **Automated setup (scripts + tools as code):** see [`scripts/`](scripts/) (run `00` → `07` in order) and [`tools/README.md`](tools/README.md). The manual steps below remain the reference explanation.
+
 ## Table of Contents
 
 1. [How it fits together](#1-how-it-fits-together)
