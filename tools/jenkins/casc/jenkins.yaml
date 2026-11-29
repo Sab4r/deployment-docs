@@ -1,0 +1,135 @@
+# Jenkins Configuration as Code — versioned, contains NO secret value.
+# ${name} placeholders are resolved by JCasC from files in /run/secrets/<name>
+# (mounted read-only from ~/.apim-secrets/jenkins/secrets, written by scripts/04-tools.sh).
+# The GitHub credential (App or degraded token) lives in /var/jenkins_casc_extra/github.yaml.
+jenkins:
+  systemMessage: "apim-gitops — Jenkins as Code (deployment-docs/tools/jenkins)"
+  numExecutors: 3
+  mode: NORMAL
+  labelString: "built-in docker"
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${jenkins-admin-password}"
+  authorizationStrategy:
+    globalMatrix:
+      entries:
+        - user:
+            name: admin
+            permissions: [Overall/Administer]
+        - group:
+            name: authenticated
+            permissions: [Overall/Read, Job/Read]
+  crumbIssuer: "standard"
+  remotingSecurity:
+    enabled: true
+
+security:
+  scriptApproval:
+    approvedSignatures: []
+  gitHostKeyVerificationConfiguration:
+    sshHostKeyVerificationStrategy: "knownHostsFileVerificationStrategy"
+
+unclassified:
+  lockableResourcesManager:
+    declaredResources:
+      - name: heavy
+        description: "One heavy process at a time on the Docker host (image build, integration stack)"
+  location:
+    url: "http://localhost:9000/"
+    adminAddress: "jenkins-ci@localhost"
+  timestamper:
+    allPipelines: true
+  sonarGlobalConfiguration:
+    buildWrapperEnabled: false
+    installations:
+      - name: sonarqube
+        serverUrl: "http://sonarqube:9000"
+        credentialsId: sonar-token
+        webhookSecretId: sonar-webhook-secret
+  globalConfigFiles:
+    configs:
+      - mavenSettings:
+          id: nexus-maven-settings
+          name: "Nexus (maven-releases / maven-snapshots / maven-public)"
+          comment: "Credentials injected from nexus-creds; nothing secret in the content"
+          isReplaceAll: true
+          serverCredentialMappings:
+            - serverId: maven-releases
+              credentialsId: nexus-creds
+            - serverId: maven-snapshots
+              credentialsId: nexus-creds
+            - serverId: nexus
+              credentialsId: nexus-creds
+          content: |
+            <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
+              <mirrors>
+                <mirror>
+                  <id>nexus</id>
+                  <mirrorOf>central</mirrorOf>
+                  <url>http://nexus:8081/repository/maven-public/</url>
+                </mirror>
+              </mirrors>
+              <profiles>
+                <profile>
+                  <id>nexus</id>
+                  <properties>
+                    <nexus.url>http://nexus:8081</nexus.url>
+                  </properties>
+                </profile>
+              </profiles>
+              <activeProfiles><activeProfile>nexus</activeProfile></activeProfiles>
+            </settings>
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: dockerhub-credentials
+              description: "Docker Hub sab4r (push sab4r/wso2am-custom)"
+              username: "${dockerhub-user}"
+              password: "${dockerhub-token}"
+          - string:
+              scope: GLOBAL
+              id: sonar-token
+              description: "SonarQube analysis token (user jenkins)"
+              secret: "${sonar-token}"
+          - string:
+              scope: GLOBAL
+              id: sonar-webhook-secret
+              description: "HMAC secret of the SonarQube -> Jenkins webhook"
+              secret: "${sonar-webhook-secret}"
+          - usernamePassword:
+              scope: GLOBAL
+              id: nexus-creds
+              description: "Nexus deployment user ci-deployer"
+              username: "ci-deployer"
+              password: "${nexus-ci-password}"
+          - string:
+              scope: GLOBAL
+              id: nvd-api-key
+              description: "NVD API key for OWASP Dependency-Check (empty = slow anonymous mode)"
+              secret: "${nvd-api-key}"
+          - file:
+              scope: GLOBAL
+              id: kubeconfig-minikube
+              description: "kubeconfig of ServiceAccount jenkins-deployer (namespace apim only)"
+              fileName: "kubeconfig"
+              secretBytes: "${readFileBase64:/run/secrets/kubeconfig}"
+          - string:
+              scope: GLOBAL
+              id: wso2-admin
+              description: "WSO2 APIM admin password (post-deploy smoke tests)"
+              secret: "${wso2-admin-password}"
+          - string:
+              scope: GLOBAL
+              id: argocd-token
+              description: "Argo CD API token of local account jenkins (app wso2: get/sync)"
+              secret: "${argocd-token}"
+
+jobs:
+  - file: /var/jenkins_casc/jobs.groovy

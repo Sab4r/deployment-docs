@@ -13,6 +13,8 @@ By the end of this guide you will have:
 
 ---
 
+> **Automated setup (scripts + tools as code):** see [`scripts/`](scripts/) (run `00` → `07` in order) and [`tools/README.md`](tools/README.md). The manual steps below remain the reference explanation.
+
 ## Table of Contents
 
 1. [How it fits together](#1-how-it-fits-together)
@@ -101,9 +103,9 @@ You cannot push to the original repositories, and every pipeline writes back to 
 
 | Repository | Why you need a fork |
 |---|---|
-| [`wso2-apim-app`](https://github.com/WSO2-Project/wso2-apim-app) | Jenkins builds it and pushes release branches and tags |
-| [`wso2-apim-helm`](https://github.com/WSO2-Project/wso2-apim-helm) | Jenkins commits the new image tag; ArgoCD reads it |
-| [`ci-app-pipelines`](https://github.com/WSO2-Project/ci-app-pipelines) | Gitflow pipelines run from it and target your app fork |
+| [`wso2-apim-app`](https://github.com/Sab4r/wso2-apim-app) | Jenkins builds it and pushes release branches and tags |
+| [`wso2-apim-helm`](https://github.com/Sab4r/wso2-apim-helm) | Jenkins commits the new image tag; ArgoCD reads it |
+| [`ci-app-pipelines`](https://github.com/Sab4r/ci-app-pipelines) | Gitflow pipelines run from it and target your app fork |
 
 When forking, **uncheck "Copy the `main` branch only"**. The Gitflow model relies on `develop`.
 
@@ -113,25 +115,28 @@ Clone your forks and this repository (you need its `manifests/` folder):
 git clone https://github.com/YOUR_GITHUB_USER/wso2-apim-app.git
 git clone https://github.com/YOUR_GITHUB_USER/wso2-apim-helm.git
 git clone https://github.com/YOUR_GITHUB_USER/ci-app-pipelines.git
-git clone https://github.com/apim-gitops/deployment-docs.git
+git clone https://github.com/Sab4r/deployment-docs.git
 ```
 
 ### 3.1 Replace references to the original organization
 
-Each fork may still point at `WSO2-Project`. List the occurrences in every fork:
+> **Sab4r forks:** already done (phase 0, see `wso2-apim-app/docs/CHANGELOG-DEVOPS.md`). The Gitflow
+> pipelines pointed at `apim-gitflow`/`apim-gitgflow` and the app pipeline at `WSO2-Project`; all now use `Sab4r`.
+
+Each fork may still point at the original organization. List the occurrences in every fork:
 
 ```bash
-grep -rn "WSO2-Project" wso2-apim-app wso2-apim-helm ci-app-pipelines
+grep -rnE "WSO2-Project|apim-gitflow|apim-gitgflow" wso2-apim-app wso2-apim-helm ci-app-pipelines
 ```
 
-Replace each one with `YOUR_GITHUB_USER`, except in links that intentionally point to the original documentation.
+Replace each one with `YOUR_GITHUB_USER`, except in links that intentionally point to the original documentation (`github.com/apim-gitops`).
 
 ### 3.2 `wso2-apim-app`: set your image name
 
 In the `Jenkinsfile`, replace the placeholder with your Docker Hub repository:
 
 ```groovy
-IMAGE_NAME = 'YOUR_DOCKERHUB_USER/wso2-apim'   // was 'changeme'
+IMAGE_NAME = 'YOUR_DOCKERHUB_USER/wso2am-custom'   // Sab4r fork: 'sab4r/wso2am-custom'
 ```
 
 The pipeline builds and pushes this image. It must match the `repository` value in the Helm chart (next step).
@@ -147,12 +152,12 @@ deployment:
       enabled: true
       name: "dockerhub-pull-secret"   # created with kubectl in step 9.1
     registry: "docker.io"
-    repository: "YOUR_DOCKERHUB_USER/wso2-apim"   # must match IMAGE_NAME
-    tag: 4.7.0_0.4.0-SNAPSHOT-b09ca567a           # managed by Jenkins, do not edit
+    repository: "YOUR_DOCKERHUB_USER/wso2am-custom"   # must match IMAGE_NAME (Sab4r: sab4r/wso2am-custom)
+    tag: "4.7.0_0.4.0-SNAPSHOT-b09ca567a"             # managed by Jenkins, do not edit
 ```
 
 - **`imagePullSecrets`:** the image is private, so the cluster needs credentials to pull it. Referencing an existing Secret by `name` keeps your Docker Hub PAT **out of Git**. The chart also accepts `username`/`password` inline, but avoid that in any repository others can read.
-- **`tag`:** Jenkins rewrites this line on every build (`sed -i 's|tag:.*|tag: <IMAGE_TAG>|' wso2-chart/values.yaml`). Leave it as is. ArgoCD will fail to pull the current value until Jenkins has pushed your first image (see [step 12](#12-verify-end-to-end)).
+- **`tag`:** Jenkins rewrites only this line on every build (`sed -i -E 's|^(      tag: ).*$|\1"<IMAGE_TAG>"|' wso2-chart/values.yaml`, then checks that exactly one line changed). Leave it as is. ArgoCD will fail to pull the current value until Jenkins has pushed your first image (see [step 12](#12-verify-end-to-end)).
 
 Commit and push these changes to `main` in each fork.
 
@@ -347,6 +352,22 @@ kubectl create secret docker-registry dockerhub-pull-secret \
   --docker-username=YOUR_DOCKERHUB_USER \
   --docker-password=<YOUR_DOCKERHUB_PAT>
 ```
+
+### 9.1b Create the application Secret `apim-secret`
+
+The chart no longer contains any password: the WSO2 admin password and the symmetric
+encryption key are read from the Secret `apim-secret` (keys `adminPassword`, `encryptionKey`;
+`apimDBPassword` and `sharedDBPassword` are added in phase 3). Create it **before** the first
+sync, otherwise the pod stays in `CreateContainerConfigError`. Use your own values, never commit them:
+
+```bash
+kubectl create secret generic apim-secret \
+  --namespace apim \
+  --from-literal=adminPassword='<CHANGE_ME_ADMIN_PASSWORD>' \
+  --from-literal=encryptionKey="$(openssl rand -hex 32)"
+```
+
+Full procedure (rotation, check): `wso2-apim-app/docs/runbook.md`.
 
 ### 9.2 Log in
 
@@ -565,7 +586,7 @@ Create one **Pipeline** job per Jenkinsfile in `ci-app-pipelines`. For each job:
 | Production | `Jenkinsfile.production` |
 | Hotfix | `Jenkinsfile.hotfix` |
 
-See the [`ci-app-pipelines` README](https://github.com/apim-gitops/ci-app-pipelines#setup) for the recommended job names and the parameters each pipeline expects.
+See the [`ci-app-pipelines` README](https://github.com/Sab4r/ci-app-pipelines#setup) for the recommended job names and the parameters each pipeline expects.
 
 ### 11.4 A note on triggers
 

@@ -1,0 +1,3 @@
+[
+  {"name": "02a-jenkins-develop-stage-view", "url": "http://localhost:9000/job/wso2-apim-app/job/develop/", "auth": "jenkins", "waitFor": "#pipeline-box, .stage-view, table.jobsTable", "delayMs": 4000, "sha": "ced3b26ed", "build": "develop #1-#3"}
+]

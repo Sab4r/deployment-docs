@@ -1,0 +1,5 @@
+[
+  {"name": "04b-demo-failing-pr-checks", "url": "https://github.com/Sab4r/wso2-apim-app/pull/6/checks", "delayMs": 4000, "build": "PR-6 #1"},
+  {"name": "04c-demo-failing-stage-view", "url": "http://localhost:9000/job/wso2-apim-app/job/PR-6/", "auth": "jenkins", "delayMs": 4000, "build": "PR-6 #1"},
+  {"name": "04d-demo-failing-test-report", "url": "http://localhost:9000/job/wso2-apim-app/job/PR-6/1/testReport/", "auth": "jenkins", "delayMs": 2500, "build": "PR-6 #1"}
+]

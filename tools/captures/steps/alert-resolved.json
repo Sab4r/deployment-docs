@@ -1,0 +1,4 @@
+[
+  {"name": "20d-prometheus-alert-resolved", "url": "http://localhost:19090/alerts?search=WSO2", "delayMs": 4000},
+  {"name": "20e-grafana-wso2-recovered", "url": "https://grafana.wso2.com/d/wso2-apim?orgId=1&from=now-30m&to=now&refresh=", "auth": "grafana", "delayMs": 8000}
+]
