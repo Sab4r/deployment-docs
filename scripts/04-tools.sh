@@ -31,6 +31,7 @@ put nexus-ci-password      "$NEXUS_CI_PASSWORD"
 put nvd-api-key            "${NVD_API_KEY:-none}"
 put sonar-token            "${SONAR_TOKEN:-pending}"
 put argocd-token           "${ARGOCD_JENKINS_TOKEN:-pending}"
+put wso2-admin-password    "${WSO2_ADMIN_PASSWORD:-pending}"
 [ -s "$J/secrets/kubeconfig" ] || put kubeconfig "# pending: scripts/05-k8s-access.sh"
 printf 'SONAR_JDBC_PASSWORD=%s\n' "$SONAR_DB_PASSWORD" > "$J/sonar-db.env"
 
