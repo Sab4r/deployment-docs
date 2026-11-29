@@ -1,0 +1,6 @@
+[
+  {"name": "01a-helm-pull-requests", "url": "https://github.com/Sab4r/wso2-apim-helm/pulls?q=is%3Apr+is%3Aclosed", "waitFor": "#js-issues-toolbar, [data-testid=list-view]", "delayMs": 1500},
+  {"name": "01b-app-pull-requests", "url": "https://github.com/Sab4r/wso2-apim-app/pulls?q=is%3Apr", "waitFor": "#js-issues-toolbar, [data-testid=list-view]", "delayMs": 1500},
+  {"name": "04a-helm-pr2-checks", "url": "https://github.com/Sab4r/wso2-apim-helm/pull/2/checks", "delayMs": 3000},
+  {"name": "01c-helm-branches", "url": "https://github.com/Sab4r/wso2-apim-helm/branches/all", "delayMs": 2500}
+]
