@@ -1,0 +1,8 @@
+[
+  {"name": "14-argocd-app-tree", "url": "https://argocd.wso2.com/applications/argocd/wso2?view=tree&resource=", "auth": "argocd", "delayMs": 6000},
+  {"name": "14b-argocd-applications", "url": "https://argocd.wso2.com/applications", "auth": "argocd", "delayMs": 5000},
+  {"name": "18a-wso2-devportal-branding", "url": "https://am.wso2.com/devportal/apis", "delayMs": 8000},
+  {"name": "18b-wso2-publisher-login", "url": "https://am.wso2.com/publisher", "delayMs": 8000},
+  {"name": "12a-dependency-check-blocked", "url": "http://localhost:9000/job/wso2-apim-app/job/PR-7/1/Dependency-Check/", "auth": "jenkins", "delayMs": 4000, "build": "PR-7 #1"},
+  {"name": "13a-trivy-report", "url": "http://localhost:9000/job/wso2-apim-app/job/PR-7/2/Trivy_20image/", "auth": "jenkins", "delayMs": 4000, "build": "PR-7 #2"}
+]
