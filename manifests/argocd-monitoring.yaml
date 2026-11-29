@@ -1,0 +1,140 @@
+# Observability stack deployed by Argo CD (CDC E10). Apply: kubectl apply -f manifests/argocd-monitoring.yaml
+# - kube-prometheus-stack (Prometheus, Alertmanager, Grafana, kube-state-metrics, node-exporter)
+# - blackbox exporter (HTTP probe of WSO2 /services/Version, TCP probe of MySQL) — no change to the WSO2 image
+# - wso2-monitoring: Probes, PrometheusRule and Grafana dashboard from Sab4r/wso2-apim-helm/monitoring
+# Grafana admin password: Secret grafana-admin (namespace monitoring), created by scripts/08-monitoring-secrets.sh.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: monitoring
+  namespace: argocd
+spec:
+  description: Observability stack
+  sourceRepos:
+    - https://prometheus-community.github.io/helm-charts
+    - https://github.com/Sab4r/wso2-apim-helm
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: monitoring
+    - server: https://kubernetes.default.svc
+      namespace: kube-system
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-prometheus-stack
+  namespace: argocd
+spec:
+  project: monitoring
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: 94.2.1
+    helm:
+      releaseName: kps
+      valuesObject:
+        fullnameOverride: kps
+        crds:
+          enabled: true
+        kubeEtcd: {enabled: false}
+        kubeControllerManager: {enabled: false}
+        kubeScheduler: {enabled: false}
+        kubeProxy: {enabled: false}
+        prometheus:
+          prometheusSpec:
+            retention: 2d
+            # pick up ServiceMonitors / Probes / Rules from every namespace and release
+            serviceMonitorSelectorNilUsesHelmValues: false
+            podMonitorSelectorNilUsesHelmValues: false
+            probeSelectorNilUsesHelmValues: false
+            ruleSelectorNilUsesHelmValues: false
+            resources:
+              requests: {memory: 400Mi, cpu: 100m}
+              limits: {memory: 1Gi}
+        alertmanager:
+          alertmanagerSpec:
+            resources:
+              requests: {memory: 64Mi}
+              limits: {memory: 128Mi}
+        grafana:
+          admin:
+            existingSecret: grafana-admin
+            userKey: admin-user
+            passwordKey: admin-password
+          sidecar:
+            dashboards:
+              enabled: true
+              label: grafana_dashboard
+              labelValue: "1"
+              searchNamespace: ALL
+          resources:
+            requests: {memory: 128Mi}
+            limits: {memory: 256Mi}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: blackbox-exporter
+  namespace: argocd
+spec:
+  project: monitoring
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: prometheus-blackbox-exporter
+    targetRevision: 12.0.0
+    helm:
+      releaseName: blackbox
+      valuesObject:
+        fullnameOverride: blackbox
+        config:
+          modules:
+            http_2xx_insecure:
+              prober: http
+              timeout: 10s
+              http:
+                valid_status_codes: [200]
+                tls_config:
+                  insecure_skip_verify: true   # WSO2 internal self-signed wso2carbon.jks
+            tcp_connect:
+              prober: tcp
+              timeout: 5s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wso2-monitoring
+  namespace: argocd
+spec:
+  project: monitoring
+  source:
+    repoURL: https://github.com/Sab4r/wso2-apim-helm
+    targetRevision: main
+    path: monitoring
+    directory:
+      exclude: "grafana-dashboard.json"   # raw dashboard copy, not a Kubernetes object
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

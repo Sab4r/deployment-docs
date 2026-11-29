@@ -119,3 +119,17 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+
+    # Listener for Grafana (phase 4)
+    - name: grafana-https
+      hostname: "grafana.wso2.com"
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: my-tls-secret
+      allowedRoutes:
+        namespaces:
+          from: All
