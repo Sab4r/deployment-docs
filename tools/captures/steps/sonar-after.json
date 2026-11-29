@@ -1,0 +1,1 @@
+[{"name": "08-sonar-after", "url": "http://localhost:9002/dashboard?id=wso2-apim-app&codeScope=overall", "auth": "sonar", "delayMs": 6000, "build": "main #3 (après)"}, {"name": "08b-sonar-activity", "url": "http://localhost:9002/project/activity?id=wso2-apim-app", "auth": "sonar", "delayMs": 5000}]
