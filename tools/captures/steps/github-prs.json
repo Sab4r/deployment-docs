@@ -1,0 +1,4 @@
+[
+  {"name": "01a-helm-pull-requests", "url": "https://github.com/Sab4r/wso2-apim-helm/pulls?q=is%3Apr+is%3Aclosed", "delayMs": 4000},
+  {"name": "01b-app-pull-requests", "url": "https://github.com/Sab4r/wso2-apim-app/pulls?q=is%3Apr", "delayMs": 4000}
+]
