@@ -122,6 +122,11 @@ credentials:
               secretBytes: "${readFileBase64:/run/secrets/kubeconfig}"
           - string:
               scope: GLOBAL
+              id: wso2-admin
+              description: "WSO2 APIM admin password (post-deploy smoke tests)"
+              secret: "${wso2-admin-password}"
+          - string:
+              scope: GLOBAL
               id: argocd-token
               description: "Argo CD API token of local account jenkins (app wso2: get/sync)"
               secret: "${argocd-token}"
